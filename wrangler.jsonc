@@ -1,0 +1,14 @@
+{
+	"name": "tkwsnb-net",
+	"compatibility_date": "2026-12-05",
+	"observability": {
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
+	},
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	}
+}
