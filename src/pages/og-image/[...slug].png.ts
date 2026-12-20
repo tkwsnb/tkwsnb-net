@@ -1,17 +1,23 @@
 import { getAllPosts } from "@/data/post";
 import { getFormattedDate } from "@/utils/date";
+import { createPostOgImagePng } from "@/utils/og-image";
 import type { APIContext, InferGetStaticPropsType } from "astro";
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export async function GET(context: APIContext) {
-	const { pubDate, title } = context.props as Props;
+	const { body, pubDate, title } = context.props as Props;
 	const postDate = getFormattedDate(pubDate);
+	const png = await createPostOgImagePng({
+		body,
+		title,
+		pubDate: postDate,
+	});
 
-	// 一時的にOG画像の生成を無効にして、テキストレスポンスを返す
-	return new Response(`OG Image for: ${title} (${postDate})`, {
+	return new Response(png, {
 		headers: {
-			"Content-Type": "text/plain",
+			"Cache-Control": "public, max-age=31536000, immutable",
+			"Content-Type": "image/png",
 		},
 	});
 }
@@ -23,6 +29,7 @@ export async function getStaticPaths() {
 		.map((post) => ({
 			params: { slug: post.id },
 			props: {
+				body: post.body,
 				pubDate: post.data.updatedDate ?? post.data.publishDate,
 				title: post.data.title,
 			},
